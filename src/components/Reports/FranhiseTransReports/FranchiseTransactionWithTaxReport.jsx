@@ -8,8 +8,11 @@ import UniversalExportButtons from '../UniversalExportButtons';
 import FTransReportFilters from './FTransReportFilters';
 
 // Money columns that are always shown, even on a page where every row is empty in them
-const ALWAYS_SHOW_COLUMNS = ['customTxnId', 'txnId', 'txnDate', 'service', 'txnAmount', 'settleAmount', 'systemFee', 'systemFeeExGST',
-    'gstAmount', 'commissionAmount', 'tdsAmount', 'netCommissionAmount', 'merchantName', 'state'];
+const ALWAYS_SHOW_COLUMNS = ['customTxnId', 'txnId', 'txnDate', 'service', 'balBeforeTran', 'txnAmount', 'balAfterTran', 'settleAmount',
+    'systemFee', 'systemFeeExGST', 'gstAmount', 'commissionAmount', 'tdsAmount', 'netCommissionAmount', 'merchantName', 'state'];
+
+// Wallet balance cell: old ledger rows were written before balances were recorded, so show "-" instead of a fake ₹0
+const balanceText = (val) => (val === null || val === undefined ? '-' : `₹${Number(val).toLocaleString()}`);
 
 const FranchiseTransactionWithTaxReport = ({ filters: commonFilters, isFranchise }) => {
     const [transactions, setTransactions] = useState([]);
@@ -145,9 +148,23 @@ const FranchiseTransactionWithTaxReport = ({ filters: commonFilters, isFranchise
                 header: 'Service',
                 cell: info => <span className="text-xs text-gray-700">{info.getValue()}</span>
             }),
+            balBeforeTran: columnHelper.accessor('balBeforeTran', {
+                header: 'Bal. Before',
+                cell: info => <span className="font-semibold text-xs text-gray-600">{balanceText(info.getValue())}</span>
+            }),
             txnAmount: columnHelper.accessor('txnAmount', {
                 header: 'Amount',
                 cell: info => info.getValue() ? <span className="font-semibold text-xs text-blue-600">₹{info.getValue()?.toLocaleString()}</span> : <span className="text-xs text-gray-400">-</span>
+            }),
+            balAfterTran: columnHelper.accessor('balAfterTran', {
+                header: 'Bal. After',
+                cell: info => {
+                    const after = info.getValue();
+                    const before = info.row.original.balBeforeTran;
+                    const colour = after == null || before == null ? 'text-gray-600'
+                        : after >= before ? 'text-green-600' : 'text-red-600';
+                    return <span className={`font-semibold text-xs ${colour}`}>{balanceText(after)}</span>;
+                }
             }),
             settleAmount: columnHelper.accessor('settleAmount', {
                 header: 'Settle Amount',
@@ -233,7 +250,8 @@ const FranchiseTransactionWithTaxReport = ({ filters: commonFilters, isFranchise
     }, []);
 
     const columnPriority = [
-        'customTxnId', 'txnId', 'txnDate', 'settleDate', 'actionOnBalance', 'service', 'txnAmount',
+        'customTxnId', 'txnId', 'txnDate', 'settleDate', 'actionOnBalance', 'service',
+        'balBeforeTran', 'txnAmount', 'balAfterTran',
         'settleAmount', 'systemFee', 'systemFeeExGST', 'gstAmount', 'commissionAmount', 'tdsAmount',
         'tdsPercentage', 'netCommissionAmount', 'merchantName', 'franchiseName', 'brandType', 'cardType',
         'authCode', 'tid', 'cardClassification', 'state', 'settlementRate', 'franchiseRate',
@@ -287,7 +305,9 @@ const FranchiseTransactionWithTaxReport = ({ filters: commonFilters, isFranchise
             settleDate: { header: 'Settled On', format: val => new Date(val).toLocaleString() },
             actionOnBalance: { header: 'Action', format: val => val },
             service: { header: 'Service', format: val => val },
+            balBeforeTran: { header: 'Balance Before (₹)', format: val => val ?? '-' },
             txnAmount: { header: 'Amount (₹)', format: val => val },
+            balAfterTran: { header: 'Balance After (₹)', format: val => val ?? '-' },
             settleAmount: { header: 'Settle Amount (₹)', format: val => val },
             systemFee: { header: 'Net System Fee (₹)', format: val => val },
             systemFeeExGST: { header: 'System Fee (₹)', format: val => val },
@@ -329,7 +349,9 @@ const FranchiseTransactionWithTaxReport = ({ filters: commonFilters, isFranchise
                     settleDate: { header: 'Settled On', format: val => new Date(val).toLocaleString() },
                     actionOnBalance: { header: 'Action', format: val => val },
                     service: { header: 'Service', format: val => val },
+                    balBeforeTran: { header: 'Balance Before', format: val => val ?? '-' },
                     txnAmount: { header: 'Amount', format: val => val },
+                    balAfterTran: { header: 'Balance After', format: val => val ?? '-' },
                     settleAmount: { header: 'Settle Amount', format: val => val },
                     systemFee: { header: 'Net System Fee (₹)', format: val => val },
                     systemFeeExGST: { header: 'System Fee (₹)', format: val => val },
