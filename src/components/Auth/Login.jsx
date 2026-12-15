@@ -181,7 +181,7 @@
   Tailwind Working
 </div>
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import axios from 'axios';
@@ -194,6 +194,15 @@ import logoImage from '../../assets/SD.png';
 const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+
+  // After a forced sign-out (an employee's shift ended, or the account was switched off) say why.
+  useEffect(() => {
+    const notice = sessionStorage.getItem("loginNotice");
+    if (notice) {
+      sessionStorage.removeItem("loginNotice");
+      toast.warning(notice, { autoClose: 8000 });
+    }
+  }, []);
 
   const {
     register,
@@ -247,7 +256,9 @@ const Login = () => {
       }
 
       console.error("Login Error:", error?.response?.data?.error || error.message);
-      toast.error(error?.response?.data?.error || "Login failed. Please try again.");
+      // 403 = an employee outside their shift (or with a switched-off account): the server explains why
+      const refusedMessage = error?.response?.status === 403 ? error?.response?.data?.message : null;
+      toast.error(refusedMessage || error?.response?.data?.error || "Login failed. Please try again.");
     }
   };
 
