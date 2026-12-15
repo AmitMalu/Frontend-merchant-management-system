@@ -53,6 +53,10 @@ const MerchantSettings = lazy(() => import('../../components/Forms/MerchantSetti
 const UpdateTransaction = lazy(() => import('../../components/Admin/UpdateTransaction.jsx'));
 const SmsSettings = lazy(() => import('../../components/Admin/SmsSettings.jsx'));
 const NotificationCallbacks = lazy(() => import('../../components/Admin/NotificationCallbacks.jsx'));
+const EmployeesList = lazy(() => import('../../components/Employees/EmployeesList.jsx'));
+const EmployeeForm = lazy(() => import('../../components/Employees/EmployeeForm.jsx'));
+const EmployeeDepartments = lazy(() => import('../../components/Employees/Departments.jsx'));
+const EmployeeShifts = lazy(() => import('../../components/Employees/Shifts.jsx'));
 
 export const adminRoutes = [
   {
@@ -94,6 +98,16 @@ export const adminRoutes = [
   {
     path: "taxes-management",
     element: <TaxesManagement />
+  },
+  // Employee Management (SuperAdmin, or an Admin with the Employee Management permission; the server checks it again)
+  {
+    path: "employees",
+    children: [
+      { index: true, element: <EmployeesList /> },
+      { path: "add", element: <EmployeeForm /> },
+      { path: "departments", element: <EmployeeDepartments /> },
+      { path: "shifts", element: <EmployeeShifts /> }
+    ]
   },
   // Vendors routes
   {

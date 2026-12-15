@@ -32,7 +32,14 @@ error => {
       if (status === 401 || status === 403) {
     
         // Check if error message mentions token expiry
-        if (data?.message?.toLowerCase().includes("expired") || 
+        // An employee whose shift ended (or whose account was switched off) is told why on the login page.
+        const employeeEnded = status === 401 && /shift|employee account|weekly off/i.test(data?.message || "");
+        if (employeeEnded) {
+          sessionStorage.setItem("loginNotice", data.message);
+        }
+
+        if (employeeEnded ||
+            data?.message?.toLowerCase().includes("expired") || 
             data?.message?.toLowerCase().includes("token")) {
           
           // Clear all auth data

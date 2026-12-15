@@ -34,7 +34,10 @@ import {
   ShieldAlert,
   AlertTriangle,
   BellRing,
-  MessageSquare
+  MessageSquare,
+  UserCog,
+  Building2,
+  Clock
 } from 'lucide-react';
 import { flattenPermissions } from "./permissionHelper";
 import api from '../../constants/API/axiosInstance';
@@ -97,6 +100,8 @@ const USER_TYPE_DISPLAY = {
 // All permissions for super admin
 const SUPER_ADMIN_PERMISSIONS = new Set([
   'Dashboard', 'Admin Management', 'Logs', 'Taxes Manage', 'Edit History', 'Wallet Adjustment',
+  // Employee Management: 'Employee Setup' (Departments, Shifts) is SuperAdmin only and can never be granted
+  'Employee Management', 'Employee Setup',
   'Vendors', 'Vendor List', 'Product List', 'Vendor Rates', 'Vendor Routing',
   'Inventory', 'Pricing Scheme', 'Product Scheme Assign', 'Inventory Management',
   'Customers', 'Customer List', 'Onboard Customer', 'Merchant Approval', 'Products Distribution', 'Change Password',
@@ -334,6 +339,19 @@ const ADMIN_MENU_CONFIG = (userType) => [
       { title: 'Update Transaction', path: '/dashboard/others/update-transaction', icon: RefreshCw, permission: 'Update Transaction' },
       { title: 'Notification URL', path: '/dashboard/others/notification-urls', icon: BellRing, permission: 'Notification URL' },
       { title: 'SMS Settings', path: '/dashboard/others/sms-settings', icon: MessageSquare, permission: 'SMS Settings' }
+    ]
+  },
+  {
+    title: 'Employee Management',
+    key: 'employees',
+    icon: UserCog,
+    iconColor: '',
+    permission: 'Employee Management',
+    children: [
+      { title: 'Employees List', path: '/dashboard/employees', icon: Users, permission: 'Employee Management' },
+      { title: 'Add Employee', path: '/dashboard/employees/add', icon: UserPlus, permission: 'Employee Management' },
+      { title: 'Departments', path: '/dashboard/employees/departments', icon: Building2, permission: 'Employee Setup' },
+      { title: 'Shifts', path: '/dashboard/employees/shifts', icon: Clock, permission: 'Employee Setup' }
     ]
   },
   {
