@@ -1,7 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 
-// Small building blocks shared by the Employee Management screens.
+// Small building blocks shared by the Team Roles screens.
 
 export const Pill = ({ text, className }) => (
   <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${className}`}>{text}</span>

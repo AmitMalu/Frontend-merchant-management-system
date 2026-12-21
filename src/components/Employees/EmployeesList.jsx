@@ -49,7 +49,7 @@ const RowMenu = ({ employee, onPick }) => {
   );
 };
 
-/** Employee Management > Employees List. */
+/** Team Roles > Employees List. */
 const EmployeesList = () => {
   const navigate = useNavigate();
   const [summary, setSummary] = useState(null);
@@ -99,7 +99,7 @@ const EmployeesList = () => {
     employeeApi.shifts().then(setShifts).catch(() => setShifts([]));
   }, [allowed, loadSummary]);
 
-  if (!allowed) return <NoAccess text="You need the Employee Management permission to see this page." />;
+  if (!allowed) return <NoAccess text="You need the Team Roles permission to see this page." />;
 
   const refreshAll = () => { loadSummary(); loadRows(); };
   const closeAndRefresh = () => { setModal(null); refreshAll(); };
@@ -120,7 +120,7 @@ const EmployeesList = () => {
 
   return (
     <div className="flex flex-col gap-4 p-2 pb-8">
-      <PageHeader icon={Users} title="Employee Management" subtitle="Staff directory with their department, shift and access.">
+      <PageHeader icon={Users} title="Team Roles" subtitle="Staff directory with their department, shift and access.">
         <Btn onClick={refreshAll} loading={loading}><RefreshCw size={16} /> Refresh</Btn>
         <Btn variant="primary" onClick={() => navigate('/dashboard/employees/add')}><Plus size={16} /> Add Employee</Btn>
       </PageHeader>

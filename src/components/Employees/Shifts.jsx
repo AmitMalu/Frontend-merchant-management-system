@@ -64,7 +64,7 @@ const ShiftModal = ({ shift, onClose, onSaved }) => {
   );
 };
 
-/** Employee Management > Shifts (SuperAdmin only). */
+/** Team Roles > Shifts (SuperAdmin only). */
 const Shifts = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
