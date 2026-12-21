@@ -19,6 +19,8 @@ const SettledUnsettledTransactionReport = lazy(() => import('../../components/Re
 const ViewProfile = lazy(() => import('../../components/layout/ViewProfile.jsx'));
 const SupportTickets = lazy(() => import('../../components/Tables/SupportTicket.jsx'));
 const PrefundWalletForm = lazy(() => import('../../components/Tables/PrefundWalletForm.jsx'));
+const MyChargebacks = lazy(() => import('../../components/Chargebacks/MyChargebacks.jsx'));
+const MyChargebackDetail = lazy(() => import('../../components/Chargebacks/MyChargebackDetail.jsx'));
 
 
 export const merchantRoutes = [
@@ -80,6 +82,14 @@ export const merchantRoutes = [
   {
     path: 'support-ticket',
     element: <SupportTickets />
+  },
+  // Chargebacks raised by the bank on this merchant's card transactions: the merchant can read them and reply
+  {
+    path: 'chargebacks',
+    children: [
+      { index: true, element: <MyChargebacks /> },
+      { path: ':id', element: <MyChargebackDetail /> }
+    ]
   },
   {
     path: 'reports',

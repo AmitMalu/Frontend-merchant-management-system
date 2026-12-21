@@ -8,7 +8,7 @@ import { canManageEmployees, employeeApi, errorMessage, todayIso, WEEK_DAYS } fr
 
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-/** Employee Management > Add Employee: creates the login and the employee profile in one step. */
+/** Team Roles > Add Employee: creates the login and the employee profile in one step. */
 const EmployeeForm = () => {
   const navigate = useNavigate();
   const allowed = canManageEmployees();
@@ -42,7 +42,7 @@ const EmployeeForm = () => {
   const department = useMemo(() => departments.find((d) => String(d.id) === form.departmentId) || null, [departments, form.departmentId]);
   const preset = useMemo(() => department?.defaultPermissions || [], [department]);
 
-  if (!allowed) return <NoAccess text="You need the Employee Management permission to add employees." />;
+  if (!allowed) return <NoAccess text="You need the Team Roles permission to add employees." />;
 
   const chooseDepartment = (id) => {
     set('departmentId', id);

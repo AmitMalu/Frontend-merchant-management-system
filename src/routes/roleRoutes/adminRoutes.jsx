@@ -57,6 +57,9 @@ const EmployeesList = lazy(() => import('../../components/Employees/EmployeesLis
 const EmployeeForm = lazy(() => import('../../components/Employees/EmployeeForm.jsx'));
 const EmployeeDepartments = lazy(() => import('../../components/Employees/Departments.jsx'));
 const EmployeeShifts = lazy(() => import('../../components/Employees/Shifts.jsx'));
+const ChargebacksList = lazy(() => import('../../components/Chargebacks/ChargebacksList.jsx'));
+const OpenChargebackCase = lazy(() => import('../../components/Chargebacks/OpenCase.jsx'));
+const ChargebackDetail = lazy(() => import('../../components/Chargebacks/ChargebackDetail.jsx'));
 
 export const adminRoutes = [
   {
@@ -99,7 +102,7 @@ export const adminRoutes = [
     path: "taxes-management",
     element: <TaxesManagement />
   },
-  // Employee Management (SuperAdmin, or an Admin with the Employee Management permission; the server checks it again)
+  // Team Roles (SuperAdmin, or an Admin with the Team Roles permission; the server checks it again)
   {
     path: "employees",
     children: [
@@ -107,6 +110,15 @@ export const adminRoutes = [
       { path: "add", element: <EmployeeForm /> },
       { path: "departments", element: <EmployeeDepartments /> },
       { path: "shifts", element: <EmployeeShifts /> }
+    ]
+  },
+  // Chargebacks (SuperAdmin, or an Admin with the Chargeback Management permission; the server checks it again)
+  {
+    path: "chargebacks",
+    children: [
+      { index: true, element: <ChargebacksList /> },
+      { path: "new", element: <OpenChargebackCase /> },
+      { path: ":id", element: <ChargebackDetail /> }
     ]
   },
   // Vendors routes

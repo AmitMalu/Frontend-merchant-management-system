@@ -1,7 +1,7 @@
 import api from '../../constants/API/axiosInstance';
 import { flattenPermissions } from '../layout/permissionHelper';
 
-// Employee Management API (backend: /admin/employees, /admin/departments, /admin/shifts).
+// Team Roles API (backend: /admin/employees, /admin/departments, /admin/shifts).
 const EMPLOYEES = '/admin/employees';
 const DEPARTMENTS = '/admin/departments';
 const SHIFTS = '/admin/shifts';
@@ -42,7 +42,7 @@ export const canManageEmployees = () => {
   if ((localStorage.getItem('userType') || '').toLowerCase() !== 'admin') return false;
   try {
     const stored = JSON.parse(localStorage.getItem('permissions') || '[]');
-    return flattenPermissions(stored).has('Employee Management');
+    return flattenPermissions(stored).has('Team Roles');
   } catch {
     return false;
   }

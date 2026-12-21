@@ -69,7 +69,7 @@ const DepartmentModal = ({ department, onClose, onSaved }) => {
   );
 };
 
-/** Employee Management > Departments (SuperAdmin only). */
+/** Team Roles > Departments (SuperAdmin only). */
 const Departments = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);

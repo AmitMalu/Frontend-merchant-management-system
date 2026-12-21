@@ -37,7 +37,8 @@ import {
   MessageSquare,
   UserCog,
   Building2,
-  Clock
+  Clock,
+  Undo2
 } from 'lucide-react';
 import { flattenPermissions } from "./permissionHelper";
 import api from '../../constants/API/axiosInstance';
@@ -76,7 +77,8 @@ const MENU_KEYS = {
   BILL_PAYMENT: 'payment',
   CARD_DETAILS: 'card-details',
   FUNDING: 'funding',
-  TRANSACTION_MONITORING: 'transaction-monitoring'
+  TRANSACTION_MONITORING: 'transaction-monitoring',
+  CHARGEBACKS: 'chargebacks'
 };
 
 const MENU_TITLES = {
@@ -100,8 +102,10 @@ const USER_TYPE_DISPLAY = {
 // All permissions for super admin
 const SUPER_ADMIN_PERMISSIONS = new Set([
   'Dashboard', 'Admin Management', 'Logs', 'Taxes Manage', 'Edit History', 'Wallet Adjustment',
-  // Employee Management: 'Employee Setup' (Departments, Shifts) is SuperAdmin only and can never be granted
-  'Employee Management', 'Employee Setup',
+  // Team Roles: 'Employee Setup' (Departments, Shifts) is SuperAdmin only and can never be granted
+  'Team Roles', 'Employee Setup',
+  // Chargebacks: 'Chargeback Resolve' (settle / reject, moves money) is for the SuperAdmin or an Admin, never an employee
+  'Chargebacks', 'Chargeback Management', 'Chargeback Resolve',
   'Vendors', 'Vendor List', 'Product List', 'Vendor Rates', 'Vendor Routing',
   'Inventory', 'Pricing Scheme', 'Product Scheme Assign', 'Inventory Management',
   'Customers', 'Customer List', 'Onboard Customer', 'Merchant Approval', 'Products Distribution', 'Change Password',
@@ -342,16 +346,27 @@ const ADMIN_MENU_CONFIG = (userType) => [
     ]
   },
   {
-    title: 'Employee Management',
+    title: 'Team Roles',
     key: 'employees',
     icon: UserCog,
     iconColor: '',
-    permission: 'Employee Management',
+    permission: 'Team Roles',
     children: [
-      { title: 'Employees List', path: '/dashboard/employees', icon: Users, permission: 'Employee Management' },
-      { title: 'Add Employee', path: '/dashboard/employees/add', icon: UserPlus, permission: 'Employee Management' },
+      { title: 'Employees List', path: '/dashboard/employees', icon: Users, permission: 'Team Roles' },
+      { title: 'Add Employee', path: '/dashboard/employees/add', icon: UserPlus, permission: 'Team Roles' },
       { title: 'Departments', path: '/dashboard/employees/departments', icon: Building2, permission: 'Employee Setup' },
       { title: 'Shifts', path: '/dashboard/employees/shifts', icon: Clock, permission: 'Employee Setup' }
+    ]
+  },
+  {
+    title: 'Chargebacks',
+    key: 'chargebacks',
+    icon: Undo2,
+    iconColor: '',
+    permission: 'Chargeback Management',
+    children: [
+      { title: 'Chargeback Cases', path: '/dashboard/chargebacks', icon: Undo2, permission: 'Chargeback Management' },
+      { title: 'Open Case', path: '/dashboard/chargebacks/new', icon: UserPlus, permission: 'Chargeback Management' }
     ]
   },
   {
@@ -519,6 +534,13 @@ const MERCHANT_MENU_CONFIG = [
     iconColor: ''
   },
   {
+    title: 'Chargebacks',
+    path: '/dashboard/chargebacks',
+    key: MENU_KEYS.CHARGEBACKS,
+    icon: Undo2,
+    iconColor: ''
+  },
+  {
     title: 'Reports',
     path: '/dashboard/reports',
     key: MENU_KEYS.REPORTS,
@@ -663,15 +685,24 @@ const MenuItem = React.memo(({
         }`}
       aria-label={item.title}
     >
-      <div className={`sb-chip p-2 rounded-lg ${isActiveLink(item.path) ? 'bg-blue-100' : 'bg-gray-100 group-hover:bg-gray-200'
+      <div className={`sb-chip relative p-2 rounded-lg ${isActiveLink(item.path) ? 'bg-blue-100' : 'bg-gray-100 group-hover:bg-gray-200'
         } transition-colors duration-200`}>
         <item.icon className={`sb-ico w-5 h-5 ${isActiveLink(item.path) ? 'text-blue-600' : item.iconColor || 'text-gray-600'
           }`} />
+        {sidebarCollapsed && item.badge?.count > 0 && (
+          <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full ring-2 ring-gray-200 ${item.badge.urgent ? 'bg-rose-500' : 'bg-sky-500'}`} />
+        )}
       </div>
       {!sidebarCollapsed && (
         <span className={`sb-label font-medium ${isActiveLink(item.path) ? 'text-blue-900' : 'text-gray-700'
           }`}>
           {item.title}
+        </span>
+      )}
+      {!sidebarCollapsed && item.badge?.count > 0 && (
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${item.badge.urgent ? 'bg-rose-500' : 'bg-sky-500'}`}
+          title={item.badge.urgent ? 'Cases waiting for your reply' : 'New updates on your cases'}>
+          {item.badge.count}
         </span>
       )}
     </Link>
@@ -786,6 +817,32 @@ const Sidebar = ({ userType }) => {
     };
   }, [userType]);
 
+  // Chargebacks (merchants): how many cases wait for the merchant's reply, or have news. A failure never hides the menu.
+  const [chargebackBadge, setChargebackBadge] = useState(null);
+  const onChargebackPages = location.pathname.startsWith('/dashboard/chargebacks');
+
+  useEffect(() => {
+    if (userType !== USER_TYPES.MERCHANT) {
+      setChargebackBadge(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const load = () => api.get('/chargebacks/my/summary')
+      .then((res) => {
+        if (cancelled) return;
+        const { needsYourReply = 0, unseenUpdates = 0 } = res?.data || {};
+        setChargebackBadge(needsYourReply > 0 ? { count: needsYourReply, urgent: true }
+          : unseenUpdates > 0 ? { count: unseenUpdates, urgent: false } : null);
+      })
+      .catch(() => { if (!cancelled) setChargebackBadge(null); });
+    load();
+    const timer = setInterval(load, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [userType, onChargebackPages]);       // entering or leaving the Chargebacks pages refreshes it
+
   const menuItems = useMemo(() => {
     let items = getMenuItems(userType);
 
@@ -797,8 +854,12 @@ const Sidebar = ({ userType }) => {
       items = applyMenuRules(items, menuRules);
     }
 
+    if (userType === USER_TYPES.MERCHANT && chargebackBadge) {
+      items = items.map((item) => (item.key === MENU_KEYS.CHARGEBACKS ? { ...item, badge: chargebackBadge } : item));
+    }
+
     return items;
-  }, [userType, permissionSet, menuRules]);
+  }, [userType, permissionSet, menuRules, chargebackBadge]);
 
   return (
     <div
