@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import Select from "react-select";
 import api from '../../constants/API/axiosInstance';
+import BankContactFields from './BankContactFields';
+import { contactError } from './beneficiaryContact';
 
 const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
 
@@ -35,7 +37,9 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
         bankName: '',
         accountNumber: '',
         confirmAccountNumber: '',
-        bankHolderName: ''
+        bankHolderName: '',
+        email: '',
+        mobileNumber: ''
     });
     const [loading, setLoading] = useState(false);
 
@@ -66,6 +70,12 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
             return false;
         }
 
+        const problem = contactError(formData.email, formData.mobileNumber);
+        if (problem) {
+            toast.error(problem);
+            return false;
+        }
+
         return true;
     };
 
@@ -87,6 +97,8 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
                 stateName: formData.stateName,  // NEW
                 accountNumber: formData.accountNumber,
                 bankHolderName: formData.bankHolderName,
+                email: formData.email.trim(),
+                mobileNumber: formData.mobileNumber.trim(),
                 customerType
             });
 
@@ -118,7 +130,9 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
             bankName: '',
             accountNumber: '',
             confirmAccountNumber: '',
-            bankHolderName: ''
+            bankHolderName: '',
+            email: '',
+            mobileNumber: ''
         });
     };
 
@@ -131,7 +145,7 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
 
     return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+            <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-bold">Add Bank Account</h2>
                     <button
@@ -167,7 +181,7 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -287,6 +301,13 @@ const AddBankModal = ({ isOpen, onClose, onBankAdded }) => {
                             disabled={loading}
                         />
                     </div>
+
+                    <BankContactFields
+                        email={formData.email}
+                        mobileNumber={formData.mobileNumber}
+                        onChange={handleInputChange}
+                        disabled={loading}
+                    />
 
                     <div className="flex justify-end gap-3 pt-4">
                         <button

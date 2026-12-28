@@ -4,6 +4,7 @@ import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-tabl
 import { Trash, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import AddBankModal from './AddBankModal';
+import BankContactModal from './BankContactModal';
 import api from '../../constants/API/axiosInstance';
 //import { dummyBanks } from './payoutDummyData';
 
@@ -12,6 +13,7 @@ const Payout = () => {
     const [banks, setBanks] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [contactBank, setContactBank] = useState(null);
 
     const customerId = localStorage.getItem('customerId');
     const customerType = localStorage.getItem("userType");
@@ -141,13 +143,23 @@ const Payout = () => {
             id: 'action',
             header: 'Action',
             cell: ({ row }) => (
-                <button
-                    onClick={() => handleDeleteBank(row.original.id)}
-                    className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                    title='Delete'
-                >
-                    <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                    {(!row.original.email || !row.original.mobileNumber) && (
+                        <button
+                            onClick={() => setContactBank(row.original)}
+                            className="border border-blue-500 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-50"
+                        >
+                            Add email & mobile
+                        </button>
+                    )}
+                    <button
+                        onClick={() => handleDeleteBank(row.original.id)}
+                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                        title='Delete'
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </button>
+                </div>
             ),
         },
     ];
@@ -232,6 +244,17 @@ const Payout = () => {
                     setIsModalOpen(false);
                 }}
             />
+
+            {contactBank && (
+                <BankContactModal
+                    bank={contactBank}
+                    onClose={() => setContactBank(null)}
+                    onSaved={() => {
+                        setContactBank(null);
+                        fetchBanks();
+                    }}
+                />
+            )}
         </div>
     );
 };
@@ -247,9 +270,10 @@ const TransferCell = ({ bank, onTransfer }) => {
             toast.error('Please enter a valid amount');
             return;
         }
-        // The payout vendor refuses anything under Rs 100 or above Rs 99,999 (the server checks this too).
-        if (parseFloat(amount) < 100 || parseFloat(amount) > 99999) {
-            toast.error('Payout amount must be between ₹100 and ₹99,999');
+        // The highest any payout channel takes. Above Rs 99,999 only some bank accounts can be paid: the server
+        // decides that and says so.
+        if (parseFloat(amount) < 100 || parseFloat(amount) > 200000) {
+            toast.error('Payout amount must be between ₹100 and ₹2,00,000');
             return;
         }
         onTransfer(bank.id, parseFloat(amount), transferType);
@@ -284,7 +308,7 @@ const TransferCell = ({ bank, onTransfer }) => {
                 placeholder="Amount"
                 value={amount}
                 min='100'
-                max='99999'
+                max='200000'
                 onChange={(e) => setAmount(e.target.value)}
                 className=" p-1 border border-gray-300 rounded text-sm"
             />

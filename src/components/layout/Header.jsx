@@ -189,7 +189,7 @@ const Header = ({ userType }) => {
       '/dashboard/monitoring/rules': 'Monitoring Rules',
       '/dashboard/monitoring/held-transactions': 'Held Transactions'
     };
-    return routeTitles[path] || 'Supply Chain Management';
+    return routeTitles[path] || 'Merchant Management System';
   };
 
   const getBreadcrumb = () => {

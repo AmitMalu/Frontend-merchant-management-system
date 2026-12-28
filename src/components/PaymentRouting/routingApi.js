@@ -54,6 +54,19 @@ export const getCategories = async (productId) =>
 export const getPayoutAttempts = async (page, size) =>
   data(await api.get("/payment-routing/payout-engine/attempts", { params: { page, size } }));
 
+// ---- Nixasoft: our balance there, and the bank accounts registered with them ----
+export const getNixasoftOverview = async () => data(await api.get("/payment-routing/nixasoft/overview"));
+export const getNixasoftBalance = async () => data(await api.get("/payment-routing/nixasoft/balance"));
+export const getNixasoftBeneficiaries = async (filter, page, size) =>
+  data(await api.get("/payment-routing/nixasoft/beneficiaries", { params: { filter, page, size } }));
+export const checkNixasoftBeneficiary = async (id) =>
+  (await api.post(`/payment-routing/nixasoft/beneficiaries/${id}/check`)).data?.message;
+
+export const getNixasoftPayouts = async (page, size) =>
+  data(await api.get("/payment-routing/nixasoft/payouts", { params: { page, size } }));
+export const checkNixasoftPayout = async (id) =>
+  (await api.post(`/payment-routing/nixasoft/payouts/${id}/check`)).data?.message;
+
 // ---- the trial run ----
 export const getTrialStatus = async () => data(await api.get("/payment-routing/trial/status"));
 export const setTrialEnabled = async (value) =>

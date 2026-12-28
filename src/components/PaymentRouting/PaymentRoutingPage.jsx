@@ -6,6 +6,7 @@ import SimulatorTab from "./SimulatorTab";
 import PayoutEngineTab from "./PayoutEngineTab";
 import MenuRulesTab from "./MenuRulesTab";
 import HistoryTab from "./HistoryTab";
+import NixasoftTab from "./NixasoftTab";
 
 const TABS = [
   { key: "routings", label: "Routings" },
@@ -13,6 +14,7 @@ const TABS = [
   { key: "simulator", label: "Check a Merchant" },
   { key: "engine", label: "Payout Engine" },
   { key: "menus", label: "Menu Rules" },
+  { key: "nixasoft", label: "Nixasoft" },
   { key: "history", label: "History" },
 ];
 
@@ -67,6 +69,7 @@ const PaymentRoutingPage = () => {
       {tab === "engine" && <PayoutEngineTab />}
       {tab === "menus" && <MenuRulesTab />}
       {tab === "history" && <HistoryTab />}
+      {tab === "nixasoft" && <NixasoftTab />}
     </div>
   );
 };
