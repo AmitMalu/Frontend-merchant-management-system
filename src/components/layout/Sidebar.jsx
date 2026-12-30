@@ -38,7 +38,7 @@ import {
   UserCog,
   Building2,
   Clock,
-  Undo2
+  Undo2, FileText, Settings
 } from 'lucide-react';
 import { flattenPermissions } from "./permissionHelper";
 import api from '../../constants/API/axiosInstance';
@@ -78,7 +78,8 @@ const MENU_KEYS = {
   CARD_DETAILS: 'card-details',
   FUNDING: 'funding',
   TRANSACTION_MONITORING: 'transaction-monitoring',
-  CHARGEBACKS: 'chargebacks'
+  CHARGEBACKS: 'chargebacks',
+  INVOICES: 'my-invoices'
 };
 
 const MENU_TITLES = {
@@ -106,6 +107,7 @@ const SUPER_ADMIN_PERMISSIONS = new Set([
   'Team Roles', 'Employee Setup',
   // Chargebacks: 'Chargeback Resolve' (settle / reject, moves money) is for the SuperAdmin or an Admin, never an employee
   'Chargebacks', 'Chargeback Management', 'Chargeback Resolve',
+  'Invoices & Tax', 'Invoice Management',
   'Vendors', 'Vendor List', 'Product List', 'Vendor Rates', 'Vendor Routing',
   'Inventory', 'Pricing Scheme', 'Product Scheme Assign', 'Inventory Management',
   'Customers', 'Customer List', 'Onboard Customer', 'Merchant Approval', 'Products Distribution', 'Change Password',
@@ -370,6 +372,20 @@ const ADMIN_MENU_CONFIG = (userType) => [
     ]
   },
   {
+    title: 'Invoices & Tax',
+    key: 'invoices',
+    icon: FileText,
+    iconColor: '',
+    permission: 'Invoice Management',
+    children: [
+      { title: 'Invoices', path: '/dashboard/invoices', icon: FileText, permission: 'Invoice Management' },
+      { title: 'Credit / Debit Notes', path: '/dashboard/invoices/notes', icon: FileText, permission: 'Invoice Management' },
+      { title: 'GST & Tax Summary', path: '/dashboard/invoices/tax-summary', icon: PercentDiamond, permission: 'Invoice Management' },
+      { title: 'TDS Management', path: '/dashboard/invoices/tds', icon: PercentDiamond, permission: 'Invoice Management' },
+      { title: 'Invoice Settings', path: '/dashboard/invoices/settings', icon: Settings, permission: 'Invoice Management' }
+    ]
+  },
+  {
     title: 'Monitoring',
     key: MENU_KEYS.TRANSACTION_MONITORING,
     icon: ShieldAlert,
@@ -457,6 +473,13 @@ const FRANCHISE_MENU_CONFIG = [
     iconColor: ''
   },
   {
+    title: 'Invoices',
+    path: '/dashboard/invoices',
+    key: MENU_KEYS.INVOICES,
+    icon: FileText,
+    iconColor: ''
+  },
+  {
     title: 'Reports',
     path: '/dashboard/reports',
     key: MENU_KEYS.REPORTS,
@@ -538,6 +561,13 @@ const MERCHANT_MENU_CONFIG = [
     path: '/dashboard/chargebacks',
     key: MENU_KEYS.CHARGEBACKS,
     icon: Undo2,
+    iconColor: ''
+  },
+  {
+    title: 'Invoices',
+    path: '/dashboard/invoices',
+    key: MENU_KEYS.INVOICES,
+    icon: FileText,
     iconColor: ''
   },
   {

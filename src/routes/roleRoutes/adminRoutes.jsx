@@ -60,6 +60,12 @@ const EmployeeShifts = lazy(() => import('../../components/Employees/Shifts.jsx'
 const ChargebacksList = lazy(() => import('../../components/Chargebacks/ChargebacksList.jsx'));
 const OpenChargebackCase = lazy(() => import('../../components/Chargebacks/OpenCase.jsx'));
 const ChargebackDetail = lazy(() => import('../../components/Chargebacks/ChargebackDetail.jsx'));
+const InvoicesList = lazy(() => import('../../components/Invoices/InvoicesList.jsx'));
+const InvoiceDetail = lazy(() => import('../../components/Invoices/InvoiceDetail.jsx'));
+const InvoiceSettings = lazy(() => import('../../components/Invoices/InvoiceSettings.jsx'));
+const InvoiceNotes = lazy(() => import('../../components/Invoices/NotesList.jsx'));
+const TaxSummary = lazy(() => import('../../components/Invoices/TaxSummary.jsx'));
+const TdsManagement = lazy(() => import('../../components/Invoices/TdsManagement.jsx'));
 
 export const adminRoutes = [
   {
@@ -119,6 +125,18 @@ export const adminRoutes = [
       { index: true, element: <ChargebacksList /> },
       { path: "new", element: <OpenChargebackCase /> },
       { path: ":id", element: <ChargebackDetail /> }
+    ]
+  },
+  // Invoices & Tax (SuperAdmin, or an Admin with the Invoice Management permission; the server checks it again)
+  {
+    path: "invoices",
+    children: [
+      { index: true, element: <InvoicesList /> },
+      { path: "settings", element: <InvoiceSettings /> },
+      { path: "notes", element: <InvoiceNotes /> },
+      { path: "tax-summary", element: <TaxSummary /> },
+      { path: "tds", element: <TdsManagement /> },
+      { path: ":id", element: <InvoiceDetail /> }
     ]
   },
   // Vendors routes
