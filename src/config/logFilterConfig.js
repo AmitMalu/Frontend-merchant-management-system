@@ -1,6 +1,7 @@
 // Configuration for log tables and filters
 export const tableOptions = [
     { value: 'requests', label: 'Request Logs' },
+    { value: 'payout', label: 'Payout Logs (ViMoPay / Nixasoft)' },
     { value: 'razorpay', label: 'Razorpay Notification Logs' },
     { value: 'vendor-responses', label: 'Vendor Response Logs' },
     { value: 'vendor-daily', label: 'Vendor Daily Logs' },
@@ -15,6 +16,11 @@ export const tableOptions = [
 // Extra "Vendor" dropdown for tables that hold calls to more than one vendor.
 // The value is sent as ?vendor=..., "all" sends nothing (both vendors).
 export const vendorOptions = {
+    payout: [
+        { value: 'all', label: 'Both Vendors' },
+        { value: 'VIMOPAY', label: 'ViMoPay' },
+        { value: 'NIXASOFT', label: 'Nixasoft' },
+    ],
     'credit-card': [
         { value: 'all', label: 'All Vendors' },
         { value: 'BILLAVENUE', label: 'Bill Avenue' },
@@ -23,6 +29,18 @@ export const vendorOptions = {
 };
 
 export const filterOptions = {
+    // "params" is added to the address as it is
+    payout: [
+        { value: 'all', label: 'All Payout Calls', endpoint: '/admin-logs/payout' },
+        { value: 'transfer', label: 'Transfers', endpoint: '/admin-logs/payout', params: 'type=TRANSFER' },
+        { value: 'status', label: 'Status Checks (Nixasoft)', endpoint: '/admin-logs/payout', params: 'type=STATUS' },
+        { value: 'balance', label: 'Balance Checks (Nixasoft)', endpoint: '/admin-logs/payout', params: 'type=BALANCE' },
+        { value: 'beneficiary', label: 'Beneficiaries (Nixasoft)', endpoint: '/admin-logs/payout', params: 'type=BENEFICIARY' },
+        { value: 'callback', label: 'Callbacks', endpoint: '/admin-logs/payout', params: 'type=CALLBACK' },
+        { value: 'token', label: 'Login Token (ViMoPay)', endpoint: '/admin-logs/payout', params: 'type=TOKEN' },
+        { value: 'master', label: 'Bank / State Lists (ViMoPay)', endpoint: '/admin-logs/payout', params: 'type=MASTER' },
+        { value: 'errors', label: 'Connection / Server Errors', endpoint: '/admin-logs/payout', params: 'errors=true' },
+    ],
     requests: [
         { value: 'all', label: 'All Requests', endpoint: '/admin-logs/requests' },
         { value: 'errors', label: 'Error Logs', endpoint: '/admin-logs/requests/errors' },

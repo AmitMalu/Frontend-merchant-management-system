@@ -22,6 +22,7 @@ const BusinessLogs = () => {
     const [selectedTable, setSelectedTable] = useState(null);
     const [selectedFilter, setSelectedFilter] = useState(null);
     const [selectedVendor, setSelectedVendor] = useState(null);
+    const [reference, setReference] = useState('');
     const [activeTableType, setActiveTableType] = useState(null);
     const [selectedLog, setSelectedLog] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -51,9 +52,10 @@ const BusinessLogs = () => {
         manualPagination: false,
         pageCount: 1,
         state: {
+            // the server sends one page at a time: show all of it
             pagination: {
                 pageIndex: 0,
-                pageSize: 20,
+                pageSize,
             },
         },
     });
@@ -70,7 +72,16 @@ const BusinessLogs = () => {
                 url += `&status=${selectedFilter.status}`;
             }
 
-            // Vendor dropdown (credit card logs): Bill Avenue, SuivrePay, or both
+            if (selectedFilter.params) {
+                url += `&${selectedFilter.params}`;
+            }
+
+            // Payout logs can be searched by our transaction reference
+            if (selectedTable?.value === 'payout' && reference.trim()) {
+                url += `&reference=${encodeURIComponent(reference.trim())}`;
+            }
+
+            // Vendor dropdown (payout and credit card logs): one vendor, or all
             const vendorChoice = selectedVendor?.value;
             if (vendorOptions[selectedTable?.value] && vendorChoice && vendorChoice !== 'all') {
                 url += `&vendor=${vendorChoice}`;
@@ -125,6 +136,7 @@ const BusinessLogs = () => {
         setSelectedTable(option);
         setSelectedFilter(null);
         setSelectedVendor(null);
+        setReference('');
         setLogs([]);
         setDateRange({ start: '', end: '' });
         setCurrentPage(0);
@@ -158,6 +170,8 @@ const BusinessLogs = () => {
                     vendorOptions={vendorOptions}
                     selectedVendor={selectedVendor}
                     onVendorChange={setSelectedVendor}
+                    reference={reference}
+                    onReferenceChange={setReference}
                 />
 
                 {logs.length > 0 && (

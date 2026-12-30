@@ -40,7 +40,7 @@ const LogDetailModal = ({ isOpen, onClose, log }) => {
                                 <div className="text-sm font-semibold text-gray-700 mb-1 capitalize">
                                     {key.replace(/([A-Z])/g, ' $1').trim()}
                                 </div>
-                                <div className={`text-sm text-gray-900 ${typeof value === 'object' || (typeof value === 'string' && value.length > 100)
+                                <div className={`text-sm text-gray-900 whitespace-pre-wrap break-words ${typeof value === 'object' || (typeof value === 'string' && value.length > 100)
                                         ? 'font-mono text-xs bg-gray-50 p-3 rounded overflow-x-auto max-h-60'
                                         : ''
                                     }`}>

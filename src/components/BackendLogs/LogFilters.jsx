@@ -14,12 +14,16 @@ const LogFilters = ({
     filterOptions,
     vendorOptions = {},
     selectedVendor,
-    onVendorChange
+    onVendorChange,
+    reference = '',
+    onReferenceChange
 }) => {
     const vendorChoices = selectedTable ? vendorOptions[selectedTable.value] : null;
+    const searchable = selectedTable?.value === 'payout';
+    const columns = searchable ? 'lg:grid-cols-3' : vendorChoices ? 'lg:grid-cols-5' : 'lg:grid-cols-4';
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-            <div className={`grid grid-cols-1 md:grid-cols-2 ${vendorChoices ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-4 mb-4`}>
+            <div className={`grid grid-cols-1 md:grid-cols-2 ${columns} gap-4 mb-4`}>
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                         Select Log Table
@@ -59,6 +63,22 @@ const LogFilters = ({
                             onChange={(option) => onVendorChange(option || vendorChoices[0])}
                             options={vendorChoices}
                             className="text-sm"
+                        />
+                    </div>
+                )}
+
+                {searchable && (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Transaction Reference
+                        </label>
+                        <input
+                            type="text"
+                            value={reference}
+                            placeholder="MER… or FRA… (optional)"
+                            onChange={(e) => onReferenceChange(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && selectedFilter && !loading && onFetch()}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                         />
                     </div>
                 )}
