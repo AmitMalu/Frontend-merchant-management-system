@@ -21,6 +21,8 @@ const SupportTickets = lazy(() => import('../../components/Tables/SupportTicket.
 const PrefundWalletForm = lazy(() => import('../../components/Tables/PrefundWalletForm.jsx'));
 const MyChargebacks = lazy(() => import('../../components/Chargebacks/MyChargebacks.jsx'));
 const MyChargebackDetail = lazy(() => import('../../components/Chargebacks/MyChargebackDetail.jsx'));
+const MyInvoices = lazy(() => import('../../components/Invoices/MyInvoices.jsx'));
+const MyInvoiceDetail = lazy(() => import('../../components/Invoices/MyInvoiceDetail.jsx'));
 
 
 export const merchantRoutes = [
@@ -82,6 +84,14 @@ export const merchantRoutes = [
   {
     path: 'support-ticket',
     element: <SupportTickets />
+  },
+  // The invoices issued to this merchant
+  {
+    path: 'invoices',
+    children: [
+      { index: true, element: <MyInvoices /> },
+      { path: ':id', element: <MyInvoiceDetail /> }
+    ]
   },
   // Chargebacks raised by the bank on this merchant's card transactions: the merchant can read them and reply
   {

@@ -16,6 +16,8 @@ const ViewProfile = lazy(() => import('../../components/layout/ViewProfile.jsx')
 const SupportTickets = lazy(() => import('../../components/Tables/SupportTicket.jsx'));
 const PrefundWalletForm = lazy(() => import('../../components/Tables/PrefundWalletForm.jsx'));
 const CreditDebitWallet = lazy(() => import('../../components/Tables/CreditDebitWallet.jsx'));
+const MyInvoices = lazy(() => import('../../components/Invoices/MyInvoices.jsx'));
+const MyInvoiceDetail = lazy(() => import('../../components/Invoices/MyInvoiceDetail.jsx'));
 
 
 export const franchiseRoutes = [
@@ -60,6 +62,14 @@ export const franchiseRoutes = [
   {
     path: 'credit-card',
     element: <CreditCardBillPage />
+  },
+  // The invoices issued to this franchise
+  {
+    path: 'invoices',
+    children: [
+      { index: true, element: <MyInvoices /> },
+      { path: ':id', element: <MyInvoiceDetail /> }
+    ]
   },
   {
     path: 'profile',
