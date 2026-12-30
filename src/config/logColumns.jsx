@@ -856,6 +856,60 @@ export const getLogColumns = (tableType, openModal) => {
             ];
         }
 
+        case 'payout': {
+            const text = (key, header, className = '') => ({
+                accessorKey: key,
+                header,
+                cell: ({ row }) => (
+                    <div className={`text-sm text-gray-900 ${className}`} title={row.original[key] || ''}>
+                        {row.original[key] || '—'}
+                    </div>
+                ),
+            });
+            return [
+                {
+                    accessorKey: 'createdOn',
+                    header: 'Time',
+                    cell: ({ row }) => (
+                        <div className="text-sm text-gray-900 whitespace-nowrap">
+                            {new Date(row.original.createdOn).toLocaleString('en-IN', {
+                                day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+                            })}
+                        </div>
+                    ),
+                },
+                text('vendor', 'Vendor'),
+                text('action', 'Action', 'whitespace-nowrap'),
+                text('reference', 'Reference', 'font-mono'),
+                {
+                    accessorKey: 'httpStatus',
+                    header: 'HTTP',
+                    cell: ({ row }) => {
+                        const status = row.original.httpStatus;
+                        return (
+                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${status === 200 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {status || 'No answer'}
+                            </span>
+                        );
+                    },
+                },
+                text('result', 'Result', 'max-w-[360px] truncate'),
+                {
+                    id: 'actions',
+                    header: 'Actions',
+                    cell: ({ row }) => (
+                        <button
+                            onClick={() => openModal(row.original)}
+                            className="text-blue-600 hover:text-blue-800 transition-colors"
+                            title="View request and response"
+                        >
+                            <Eye size={18} />
+                        </button>
+                    ),
+                },
+            ];
+        }
+
         default:
             return [];
     }
